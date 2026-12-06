@@ -1,0 +1,76 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.1', '8.2', '8.3', '8.4' ]
+    # The Redis, MySQL and PostgreSQL storage adapter tests run against these servers.
+    services:
+      redis:
+        image: redis:7
+        ports: [ '6379:6379' ]
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: background_test
+        ports: [ '3306:3306' ]
+        options: >-
+          --health-cmd "mysqladmin ping -proot"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: background_test
+        ports: [ '5432:5432' ]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      BACKGROUND_REDIS_HOST: 127.0.0.1
+      BACKGROUND_MYSQL_HOST: 127.0.0.1
+      BACKGROUND_MYSQL_USER: root
+      BACKGROUND_MYSQL_PASSWORD: root
+      BACKGROUND_PGSQL_HOST: 127.0.0.1
+      BACKGROUND_PGSQL_USER: postgres
+      BACKGROUND_PGSQL_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: redis, mysqli, pdo_pgsql, pdo_sqlite, pcntl, posix
+          coverage: none
+
+      - run: composer update --no-interaction --no-progress --prefer-dist
+
+      - run: vendor/bin/phpunit --display-skipped
+
+  code-style:
+    name: Code style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - run: composer update --no-interaction --no-progress --prefer-dist
+
+      - run: composer cs:check

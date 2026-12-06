@@ -1,0 +1,63 @@
+{
+    "name": "callismart/background",
+    "description": "PHP background jobs: a job queue with pluggable storage (database, Redis, file, in-memory), a task scheduler with calendar and interval schedules, and a queue worker for cron, the command line or a web request.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "background",
+        "jobs",
+        "queue",
+        "worker",
+        "scheduler",
+        "cron",
+        "redis"
+    ],
+    "homepage": "https://github.com/CallismartLtd/background",
+    "authors": [
+        {
+            "name": "Callistus Nwachukwu",
+            "email": "admin@callismart.com.ng"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/CallismartLtd/background/issues",
+        "source": "https://github.com/CallismartLtd/background"
+    },
+    "require": {
+        "php": ">=8.1",
+        "callismart/dto": "^1.1",
+        "psr/container": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "callismart/dbprism": "^2.5",
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpunit/phpunit": "^10.5 || ^11 || ^12"
+    },
+    "suggest": {
+        "callismart/dbprism": "For the database storage adapter (MySQL, MariaDB, PostgreSQL, SQLite).",
+        "ext-redis": "For the Redis storage adapter (phpredis)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Callismart\\Background\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Callismart\\Background\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "cs:check": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
